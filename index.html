@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bridges Terminal (Homework)</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&family=Jura:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ws: {
+                            bg: '#050505',
+                            chiralGold: '#fbbf24',
+                            chiralDark: '#b45309',
+                            beachCyan: '#0ea5e9',
+                            blood: '#dc2626'
+                        }
+                    },
+                    fontFamily: {
+                        base: ['Montserrat', 'sans-serif'],
+                        epic: ['Jura', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #e2e8f0;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at center, rgba(251, 191, 36, 0.05) 0%, transparent 80%);
+        }
+
+        /* Mobile Container Simulation */
+        #mobile-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #0a0a0a;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 400px) {
+            #mobile-container { border: none; box-shadow: none; height: 100vh; max-height: none; border-radius: 0; }
+        }
+
+        .btn-option {
+            background: linear-gradient(to right, rgba(20, 20, 20, 0.9), rgba(10, 10, 10, 0.9)); 
+            border: 1px solid #333;
+            color: #f8fafc;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            padding: 1.25rem 1rem;
+            border-radius: 4px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s;
+            position: relative;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.8);
+        }
+        .btn-option:active { transform: translateY(2px); box-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+        .btn-option.correct { background: linear-gradient(to right, #b45309, #fbbf24); border-color: #fbbf24; color: #000; box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
+        .btn-option.wrong { background: linear-gradient(to right, #7f1d1d, #450a0a); border-color: #ef4444; color: #fff; box-shadow: 0 0 15px rgba(220, 38, 38, 0.5); }
+        .btn-option.disabled { pointer-events: none; opacity: 0.7; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* Praise Toast */
+        .praise-toast {
+            position: absolute; top: 15%; left: 50%; transform: translate(-50%, 0);
+            background: #fbbf24; color: #000; border: 2px solid #fbbf24;
+            font-family: 'Jura', sans-serif; font-weight: bold;
+            padding: 0.5rem 1rem; text-transform: uppercase; letter-spacing: 0.2em;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+            opacity: 0; pointer-events: none; z-index: 101; text-align: center;
+            border-radius: 4px;
+        }
+        .toast-anim { animation: toastUp 1.5s ease-out forwards; }
+        @keyframes toastUp {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; }
+            80% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mobile-container">
+        
+        <!-- HEADER -->
+        <header class="bg-black/90 backdrop-blur-md border-b border-ws-chiralGold/30 p-4 flex justify-between items-center z-10 shrink-0 shadow-lg">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl drop-shadow-[0_0_5px_#fbbf24] text-ws-chiralGold"><i class="fas fa-network-wired"></i></span>
+                <div class="flex flex-col">
+                    <span class="text-[9px] text-gray-400 font-epic tracking-widest uppercase font-bold">Bridges Terminal</span>
+                    <span class="text-white font-base text-xs font-bold tracking-widest uppercase drop-shadow-md">Logic Test</span>
+                </div>
+            </div>
+            <span class="text-ws-chiralGold font-epic font-bold text-[10px] border border-ws-chiralGold px-2 py-0.5 rounded bg-ws-chiralGold/10 shadow-[0_0_5px_rgba(251,191,36,0.2)]">LVL: B2</span>
+        </header>
+
+        <!-- START SCREEN -->
+        <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-6 text-center z-10 bg-gradient-to-b from-gray-900 to-black">
+            <img src="https://m.media-amazon.com/images/M/MV5BYmVkNDM3MzUtN2YyYS00MDg0LWIxN2EtMjQ2ZGQ1ZDhlZWY4XkEyXkFqcGc@._V1_.jpg" alt="Death Stranding 2" class="w-full max-w-[200px] object-cover drop-shadow-[0_0_15px_rgba(251,191,36,0.5)] mb-8 border border-ws-chiralDark rounded-sm">
+            <h1 class="text-3xl font-epic font-bold text-white uppercase tracking-widest mb-2 drop-shadow-[0_0_10px_rgba(251,191,36,0.3)]">Hypothesis</h1>
+            <p class="text-gray-400 font-base text-sm font-medium mb-10">Process the 15 logical nodes using the Second Conditional.</p>
+            <button onclick="startQuiz()" class="w-full bg-ws-chiralGold text-black font-epic font-bold text-lg py-4 uppercase tracking-widest transition-transform hover:scale-105 shadow-[0_0_20px_rgba(251,191,36,0.4)] rounded-sm border-none">Connect</button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hidden flex-1 flex flex-col p-6 z-10 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-800 pb-2">
+                <span class="font-epic text-xs text-gray-500 uppercase tracking-widest font-bold">Node <span id="q-num" class="text-ws-chiralGold">1</span>/15</span>
+                <span class="font-epic text-xs text-gray-500 uppercase tracking-widest font-bold">Likes: <span id="score-text" class="text-ws-beachCyan">0</span></span>
+            </div>
+
+            <div id="question-container" class="flex-1 flex flex-col fade-in justify-center mb-8">
+                <p class="text-[10px] text-ws-beachCyan uppercase tracking-widest mb-3 font-bold font-epic text-center border border-ws-beachCyan/30 rounded py-1 bg-ws-beachCyan/10">Synthesize logic</p>
+                <p id="q-text" class="text-2xl font-medium text-white mb-8 leading-relaxed font-base text-center"></p>
+                
+                <div id="options-container" class="flex flex-col gap-3">
+                    <!-- Options injected via JS -->
+                </div>
+            </div>
+
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-auto bg-black text-white border border-ws-chiralGold font-epic font-bold text-base py-4 uppercase tracking-widest shadow-[0_0_15px_rgba(251,191,36,0.2)] rounded-sm hover:bg-ws-chiralGold hover:text-black transition-colors">Next Node ▸</button>
+        </div>
+
+        <!-- END SCREEN -->
+        <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center z-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-black">
+            <span class="text-7xl mb-6 drop-shadow-[0_0_20px_rgba(14,165,233,0.6)] text-ws-beachCyan"><i class="fas fa-thumbs-up"></i></span>
+            <h1 class="text-3xl font-epic font-bold text-white uppercase tracking-widest mb-2 text-ws-chiralGold">Network Restored</h1>
+            <p class="text-gray-400 font-base text-sm font-medium mb-6">Total Likes Received:</p>
+            <div class="text-5xl font-epic font-bold text-white mb-10 border border-ws-beachCyan bg-blue-900/20 p-6 shadow-[0_0_30px_rgba(14,165,233,0.3)] rounded-sm">
+                <span id="final-score">0</span><span class="text-3xl text-gray-500">/1500</span>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-black border border-gray-700 text-gray-400 font-epic font-bold text-sm py-4 uppercase tracking-widest hover:border-white hover:text-white transition-colors rounded-sm">Restart Terminal</button>
+        </div>
+
+        <!-- PRAISE TOAST -->
+        <div id="praise-toast" class="praise-toast">LIKES RECEIVED</div>
+
+        <!-- BOTTOM PROGRESS BAR -->
+        <div class="h-1.5 w-full bg-gray-900 shrink-0 border-t border-gray-800">
+            <div id="progress-bar" class="h-full bg-ws-chiralGold w-0 transition-all duration-300 shadow-[0_0_10px_#fbbf24]"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            { q: "If I ________ you, I wouldn't trust them.", options: ["was", "were"], answer: 1 },
+            { q: "If we had a ladder, we ________ climb the mountain.", options: ["would", "will"], answer: 0 },
+            { q: "What ________ you do if the world ended today?", options: ["would", "will"], answer: 0 },
+            { q: "If I lived in a bunker, I ________ be very lonely.", options: ["would", "will"], answer: 0 },
+            { q: "He ________ connect the network if he knew the password.", options: ["would", "wouldn't"], answer: 0 },
+            { q: "If the BTs ________ here, we would run.", options: ["was", "were"], answer: 1 },
+            { q: "I ________ deliver the package if I had a vehicle.", options: ["would", "will"], answer: 0 },
+            { q: "If she ________ faster, she would escape.", options: ["runs", "ran"], answer: 1 },
+            { q: "What would happen if the network ________?", options: ["fails", "failed"], answer: 1 },
+            { q: "If we didn't have weapons, we ________ fight.", options: ["wouldn't", "won't"], answer: 0 },
+            { q: "If I ________ rich, I wouldn't work as a porter.", options: ["was", "were"], answer: 1 },
+            { q: "They would be happy if they ________ connected.", options: ["were", "are"], answer: 0 },
+            { q: "If he ________ the truth, he would be shocked.", options: ["knew", "knows"], answer: 0 },
+            { q: "We would survive if we ________ together.", options: ["stayed", "stay"], answer: 0 },
+            { q: "If I ________ magic, I would teleport.", options: ["have", "had"], answer: 1 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        const praises = ["LIKES RECEIVED", "KEEP ON KEEPING ON", "GREAT DELIVERY", "NETWORK LINKED"];
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('quiz-screen').classList.add('flex');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qData = questions[currentQ];
+            document.getElementById('q-num').innerText = currentQ + 1;
+            document.getElementById('q-text').innerHTML = `"${qData.q}"`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, index);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('fade-in');
+            void qContainer.offsetWidth;
+            qContainer.classList.add('fade-in');
+
+            updateProgress();
+        }
+
+        function checkAnswer(btn, selectedIndex) {
+            const qData = questions[currentQ];
+            const allBtns = document.querySelectorAll('.btn-option');
+            
+            allBtns.forEach(b => b.classList.add('disabled'));
+
+            if (selectedIndex === qData.answer) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score-text').innerText = score * 100; // 100 Likes per correct
+                showPraise();
+            } else {
+                btn.classList.add('wrong');
+                allBtns[qData.answer].classList.add('correct'); 
+            }
+
+            const blankedText = qData.q.replace('________', `<span class="${selectedIndex === qData.answer ? 'text-ws-chiralGold' : 'text-ws-blood'} underline underline-offset-4">${qData.options[qData.answer]}</span>`);
+            document.getElementById('q-text').innerHTML = `"${blankedText}"`;
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('flex');
+            
+            const finalScoreEl = document.getElementById('final-score');
+            finalScoreEl.innerText = score * 100;
+            if(score < 8) finalScoreEl.classList.add('text-ws-blood');
+
+            document.getElementById('progress-bar').style.width = '100%';
+        }
+
+        function updateProgress() {
+            const progress = (currentQ / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function showPraise() {
+            const toast = document.getElementById('praise-toast');
+            toast.innerText = praises[Math.floor(Math.random() * praises.length)];
+            toast.classList.remove('toast-anim');
+            void toast.offsetWidth;
+            toast.classList.add('toast-anim');
+        }
+    </script>
+</body>
+</html>
